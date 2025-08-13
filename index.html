@@ -1,0 +1,461 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rifa Solidária — XIII EJC Boa Viagem</title>
+  <meta name="description" content="Rifa solidária do XIII EJC Boa Viagem. 10.000 números, R$ 5 cada. Sorteio em 25 de outubro." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0a0a; --bg2:#141414; --card:#0f0f10e6;
+      --muted:#e5e7eb; --accent:#facc15; --accent-2:#eab308; --accent-3:#fde68a;
+      --ring: 0 0 0 3px rgba(250,204,21,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial; color:#fff;
+      /* topo = overlay branco-gelo; base = leve amarelo; no meio = sua imagem */
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(255,255,255,0.80) 30%, rgba(250,204,21,0.22) 100%),
+        url('bg-boa-viagem.jpg') center / cover fixed no-repeat,
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      /* deixa tudo legível por cima da foto */
+      background-attachment: fixed, fixed, fixed;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{display:grid;grid-template-columns:auto 1fr;gap:16px;margin-bottom:16px;align-items:center}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:64px;height:64px;border-radius:16px;background:radial-gradient(circle at 30% 30%, var(--accent-3), var(--accent));
+      display:grid;place-items:center; box-shadow:0 15px 40px rgba(0,0,0,.45); color:#111; font-weight:900; letter-spacing:.5px}
+    .logo b{font-size:22px;}
+    h1{margin:0;font-size:28px;line-height:1.2}
+    .tagline{color:#1f2937; font-weight:600}
+    .cards{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+    .card{
+      background:rgba(10,10,10,.70); /* mais translúcido pra aparecer a foto */
+      backdrop-filter: blur(6px);
+      border:1px solid rgba(250,204,21,.18);
+      border-radius:20px;padding:18px;box-shadow: 0 10px 30px rgba(0,0,0,.35)
+    }
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .pill{padding:8px 12px;border-radius:999px;background:#0f0f10;border:1px solid rgba(250,204,21,.22);color:var(--muted)}
+    .strong{font-weight:800;color:#111;background:linear-gradient(90deg,#fff, #fde68a); padding:2px 8px;border-radius:8px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+    input[type="text"], input[type="tel"], input[type="email"], textarea, select{
+      background:#0f0f10;border:1px solid rgba(250,204,21,.22);color:#fff;padding:10px 12px;border-radius:12px;outline:none;width:100%;
+    }
+    textarea{min-height:72px;resize:vertical}
+    input:focus, select:focus, textarea:focus{box-shadow: var(--ring);border-color:var(--accent)}
+    button{
+      border:0;border-radius:14px;padding:10px 14px;cursor:pointer;font-weight:800;color:#111;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow:0 6px 22px rgba(234,179,8,.25);
+    }
+    button.ghost{background:transparent;color:#fff;border:1px solid rgba(250,204,21,.28)}
+
+    /* GRID */
+    .grid-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+    .grid-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns: repeat(10, minmax(0,1fr)); gap:8px}
+    .num{
+      user-select:none; text-align:center; padding:10px 0; border-radius:10px; font-weight:800;
+      border:1px solid rgba(250,204,21,.22); background:#0f0f10; color:#fde68a; position:relative;
+      transition: transform .06s ease, box-shadow .12s ease;
+    }
+    .num small{position:absolute;left:8px;top:6px;font-weight:700;color:#a3a3a3}
+    .num:hover{transform: translateY(-1px)}
+    .num[data-state="reserved"]{background: #1f2937;color:#c7c7c7;border-color:#27272a;cursor:not-allowed}
+    .num[data-state="selected"]{outline:3px solid rgba(250,204,21,.35); background:#171717; color:#fff}
+    .legend{display:flex;gap:8px;align-items:center;color:#111; font-weight:700}
+    .dot{width:12px;height:12px;border-radius:999px;display:inline-block;border:1px solid rgba(250,204,21,.28)}
+    .d-ava{background:#0f0f10}
+    .d-sel{background:#171717}
+    .d-res{background:#1f2937}
+
+    .page{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .page button{padding:8px 10px;border-radius:10px}
+
+    /* checkout */
+    .checkout{display:grid;grid-template-columns:1fr;gap:14px}
+    .totals{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .totals .big{font-size:22px}
+
+    footer{margin:28px 0;color:#111;text-align:center;font-weight:700}
+
+    /* Admin */
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid rgba(250,204,21,.16);text-align:left}
+    th{color:#fde68a}
+
+    /* Responsivo */
+    @media(max-width:900px){
+      .cards{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><b>EJC</b></div>
+        <div>
+          <h1>Rifa Solidária — <span class="strong">XIII EJC Boa Viagem</span></h1>
+          <div class="tagline">10.000 números • R$ 5 cada • Sorteio em <span id="drawDateText">25 de outubro</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill">Sem foto do prêmio — foco na ajuda ✨</span>
+        <span class="pill">Arrecadação transparente</span>
+        <span class="pill">Paróquia Boa Viagem</span>
+      </div>
+    </header>
+
+    <!-- Bloco de Prêmios -->
+    <section class="cards" style="margin-bottom: -8px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2 style="margin-top:0;color:#fde68a">🎁 Prêmios</h2>
+        <ul style="color:var(--muted);margin-top:8px; padding-left: 18px;">
+          <li>Smartwatch</li>
+          <li>Cesta de Café da Manhã</li>
+          <li>Botox / Preenchimento Labial</li>
+          <li>1 Combo de Casal — Touro's Beer Hamburgueria</li>
+          <li>1 Combo Individual — Touro's Beer Hamburgueria</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- App público -->
+    <section class="cards" id="publicApp">
+      <!-- GRID -->
+      <div class="card">
+        <div class="grid-wrap">
+          <div class="grid-header">
+            <div class="legend">
+              <span class="dot d-ava"></span> Disponível
+              <span class="dot d-sel" style="margin-left:10px"></span> Selecionado
+              <span class="dot d-res" style="margin-left:10px"></span> Reservado
+            </div>
+            <div class="controls">
+              <input id="search" type="text" inputmode="numeric" placeholder="Buscar número (ex: 1234)" aria-label="Buscar número" style="max-width:220px" />
+              <select id="perPage" aria-label="Números por página">
+                <option value="200">200 por página</option>
+                <option value="400">400 por página</option>
+                <option value="1000">1000 por página</option>
+              </select>
+              <button class="ghost" id="clearSel">Limpar seleção</button>
+            </div>
+          </div>
+          <div id="grid" class="grid" aria-live="polite"></div>
+          <div class="page">
+            <button id="prev">◀ Anterior</button>
+            <span id="pageInfo" class="pill">Página 1 de 50</span>
+            <button id="next">Próxima ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKOUT -->
+      <div class="card checkout">
+        <div>
+          <h2 style="margin-top:0">Finalizar contribuição</h2>
+          <div class="totals">
+            <span class="pill">R$ <b>5,00</b> por número</span>
+            <span class="pill big"><span id="qty">0</span> números</span>
+            <span class="pill big">Total: <b id="total">R$ 0,00</b></span>
+          </div>
+
+          <form id="orderForm" style="margin-top:12px">
+            <div class="row">
+              <input name="nome" required placeholder="Seu nome completo *" />
+              <input name="telefone" type="tel" required placeholder="WhatsApp *" />
+              <input name="email" type="email" placeholder="E-mail (opcional)" />
+            </div>
+            <div class="row" style="margin-top:8px">
+              <input name="observacoes" placeholder="Observações (opcional)" />
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button type="submit">Reservar meus números</button>
+              <button type="button" id="copyList" class="ghost">Copiar lista de números</button>
+            </div>
+            <p id="msg" role="status" style="margin:10px 0 0"></p>
+          </form>
+
+          <div class="row" style="margin-top:12px">
+            <button id="cardPay" class="ghost">Pagar com cartão</button>
+            <button id="pixBtn" class="ghost">PIX (copia e cola)</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Transparência</h3>
+          <ul style="margin-top:8px;color:var(--muted)">
+            <li>Consulta em tempo real de números reservados.</li>
+            <li>Dados enviados com segurança e armazenados para conferência.</li>
+            <li>Evento: <b>25 de outubro</b> (horário a confirmar).</li>
+          </ul>
+          <div class="card" style="padding:12px;background:#0f0f10;border-radius:16px">
+            <div style="font-weight:800;margin-bottom:6px;color:#fde68a">Contato</div>
+            <div style="color:var(--muted)">Equipe XIII EJC — Paróquia Boa Viagem</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel do Administrador (abra com ?admin) -->
+    <section class="cards" id="adminApp" style="display:none">
+      <div class="card">
+        <div class="row">
+          <strong style="font-size:18px">Painel do Administrador</strong>
+          <span class="pill">Use o PIN para acessar</span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="adminPin" type="password" placeholder="PIN do admin" />
+          <button id="adminLogin">Entrar</button>
+          <button id="refreshOrders" class="ghost">Atualizar</button>
+        </div>
+        <div id="adminStatus" style="margin-top:10px;color:var(--muted)"></div>
+        <div style="overflow:auto;margin-top:10px">
+          <table id="ordersTable" aria-live="polite">
+            <thead>
+              <tr>
+                <th>Data</th><th>Pedido</th><th>Nome</th><th>WhatsApp</th><th>Email</th>
+                <th>Números</th><th>Qtd</th><th>Total</th><th>Pago?</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="font-size:14px;color:var(--muted)">
+        <b>Como acessar:</b> abra a página com <code>?admin</code>.
+      </div>
+    </section>
+
+    <footer>
+      <small>© <span id="year"></span> XIII EJC Boa Viagem • Feito com carinho 💛</small>
+    </footer>
+  </div>
+
+  <script>
+    // ===== CONFIG =====
+    const API_BASE = "https://script.google.com/macros/s/AKfycbwyc32MgYKAnBsUsnF1kOtj4FKb71FkE4upUmWEV3YOIjLofwIuErZEYn_ahiIistccaw/exec";
+    const PRICE = 5.00;
+    const TOTAL_NUMBERS = 10000;
+    const DRAW_DATE_PT = "25 de outubro";
+
+    // ===== STATE / ELEMENTS =====
+    const state = { page:1, perPage:200, selected:new Set(), reserved:new Set() };
+
+    const gridEl = document.getElementById('grid');
+    const pageInfoEl = document.getElementById('pageInfo');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const perPageSel = document.getElementById('perPage');
+    const searchEl = document.getElementById('search');
+    const qtyEl = document.getElementById('qty');
+    const totalEl = document.getElementById('total');
+    const msgEl = document.getElementById('msg');
+    const copyBtn = document.getElementById('copyList');
+    const form = document.getElementById('orderForm');
+
+    const adminApp = document.getElementById('adminApp');
+    const adminLoginBtn = document.getElementById('adminLogin');
+    const adminPinEl = document.getElementById('adminPin');
+    const refreshOrdersBtn = document.getElementById('refreshOrders');
+    const adminStatus = document.getElementById('adminStatus');
+    const ordersTableBody = document.querySelector('#ordersTable tbody');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('drawDateText').textContent = DRAW_DATE_PT;
+
+    // ===== HELPERS =====
+    function formatBRL(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+    function numberLabel(n){ return String(n).padStart(4,'0'); }
+    function pageCount(){ return Math.ceil(TOTAL_NUMBERS / state.perPage); }
+    function currentRange(){ const s=(state.page-1)*state.perPage+1; const e=Math.min(state.page*state.perPage, TOTAL_NUMBERS); return [s,e]; }
+    function notify(text, error=false){ msgEl.textContent = text; msgEl.style.color = error ? '#b91c1c' : '#065f46'; }
+
+    // ===== GRID =====
+    function renderGrid(){
+      gridEl.innerHTML = '';
+      const [start,end] = currentRange();
+      for(let n=start; n<=end; n++){
+        const div = document.createElement('button');
+        div.type = 'button'; div.className = 'num'; div.dataset.n = n; div.setAttribute('aria-label','Número '+numberLabel(n));
+        const reserved = state.reserved.has(n); const selected = state.selected.has(n);
+        if(reserved){ div.dataset.state='reserved'; div.disabled=true; }
+        else if(selected){ div.dataset.state='selected'; }
+        div.innerHTML = '<small>#</small>'+numberLabel(n);
+        div.addEventListener('click', ()=>toggleSelect(n, div));
+        gridEl.appendChild(div);
+      }
+      pageInfoEl.textContent = 'Página '+state.page+' de '+pageCount();
+      prevBtn.disabled = state.page<=1; nextBtn.disabled = state.page>=pageCount();
+    }
+    function toggleSelect(n, el){
+      if(state.reserved.has(n)) return;
+      if(state.selected.has(n)) state.selected.delete(n); else state.selected.add(n);
+      updateTotals(); if(el){ el.dataset.state = state.selected.has(n) ? 'selected' : ''; }
+    }
+    function updateTotals(){ const q = state.selected.size; qtyEl.textContent = q; totalEl.textContent = formatBRL(q*PRICE); }
+
+    prevBtn?.addEventListener('click', ()=>{ if(state.page>1){ state.page--; renderGrid(); }});
+    nextBtn?.addEventListener('click', ()=>{ if(state.page<pageCount()){ state.page++; renderGrid(); }});
+    perPageSel?.addEventListener('change', ()=>{ state.perPage=parseInt(perPageSel.value,10); state.page=1; renderGrid(); });
+    document.getElementById('clearSel')?.addEventListener('click', ()=>{ state.selected.clear(); updateTotals(); renderGrid(); });
+
+    function onlyDigits(s){ return (s||'').replace(/\D+/g,''); }
+    searchEl?.addEventListener('input', ()=>{
+      const v=onlyDigits(searchEl.value); if(!v) return;
+      const n=Math.max(1, Math.min(TOTAL_NUMBERS, parseInt(v,10)));
+      state.page=Math.floor((n-1)/state.perPage)+1; renderGrid();
+      const btn=gridEl.querySelector(`[data-n="${n}"]`); if(btn){ btn.focus({preventScroll:false}); }
+    });
+
+    copyBtn?.addEventListener('click', async ()=>{
+      const list=[...state.selected].sort((a,b)=>a-b).map(numberLabel).join(', ');
+      if(!list){ notify('Selecione ao menos 1 número para copiar.', true); return; }
+      try{ await navigator.clipboard.writeText(list); notify('Lista copiada!'); }
+      catch{ notify('Não foi possível copiar.', true); }
+    });
+
+    // ===== AVAILABILITY =====
+    async function fetchAvailability(){
+      try{
+        const res = await fetch(API_BASE+'?action=availability',{cache:'no-store'});
+        const data = await res.json();
+        state.reserved = new Set(data.reserved || []);
+        renderGrid();
+      }catch(e){ console.error(e); }
+    }
+
+    // ===== FORM =====
+    form?.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const numbers = [...state.selected].sort((a,b)=>a-b);
+      if(numbers.length===0){ notify('Selecione pelo menos 1 número.', true); return; }
+
+      const fd = new FormData(form);
+      const payload = {
+        action:'reserve',
+        nome:String(fd.get('nome')||'').trim(),
+        telefone:String(fd.get('telefone')||'').trim(),
+        email:String(fd.get('email')||'').trim(),
+        observacoes:String(fd.get('observacoes')||'').trim(),
+        numbers, unitPrice:PRICE, campaign:'XIII EJC Boa Viagem', drawDate:DRAW_DATE_PT
+      };
+      if(!payload.nome || !payload.telefone){ notify('Preencha nome e WhatsApp.', true); return; }
+
+      notify('Enviando reserva…');
+      try{
+        const res2 = await fetch(API_BASE,{ method:'POST', body: JSON.stringify(payload) });
+        const out = await res2.json();
+        if(out.ok){
+          if(out.orderId){ localStorage.setItem('lastOrderId', out.orderId); }
+          notify('Reserva enviada! Você receberá a confirmação pela equipe do EJC.');
+          state.selected.clear(); updateTotals(); await fetchAvailability(); form.reset();
+        }else{
+          if(out.conflicts?.length){
+            notify('Alguns números já foram reservados: '+out.conflicts.map(numberLabel).join(', '), true);
+            out.conflicts.forEach(n=>state.reserved.add(n)); renderGrid();
+          }else{
+            notify(out.error||'Não foi possível completar a reserva. Tente novamente.', true);
+          }
+        }
+      }catch(err){ console.error(err); notify('Erro de rede.', true); }
+    });
+
+    // ===== PAGAMENTOS =====
+    document.getElementById('cardPay')?.addEventListener('click', async ()=>{
+      const lastOrderId = localStorage.getItem('lastOrderId');
+      if(!lastOrderId){ notify('Finalize a reserva para gerar o checkout.', true); return; }
+      try{
+        const res = await fetch(API_BASE,{ method:'POST', body: JSON.stringify({action:'createPreference', orderId:lastOrderId}) });
+        const out = await res.json();
+        if(out.init_point){ location.href = out.init_point; }
+        else { notify(out.error||'Checkout indisponível.', true); }
+      }catch(e){ notify('Erro ao iniciar checkout.', true); }
+    });
+
+    document.getElementById('pixBtn')?.addEventListener('click', async ()=>{
+      const lastOrderId = localStorage.getItem('lastOrderId');
+      if(!lastOrderId){ notify('Finalize a reserva para gerar o PIX.', true); return; }
+      try{
+        const res = await fetch(API_BASE,{ method:'POST', body: JSON.stringify({action:'createPix', orderId:lastOrderId}) });
+        const out = await res.json();
+        if(out.copiaecola){ await navigator.clipboard.writeText(out.copiaecola); alert('PIX copia-e-cola copiado!'); }
+        if(out.qrcode){ window.open(out.qrcode,'_blank'); }
+        if(!out.copiaecola && !out.qrcode){ notify(out.error||'PIX indisponível.', true); }
+      }catch(e){ notify('Erro ao gerar PIX.', true); }
+    });
+
+    // ===== ADMIN =====
+    (function(){
+      const p=new URLSearchParams(location.search);
+      if(p.has('admin')){ adminApp.style.display='grid'; }
+    })();
+
+    async function loadOrders(){
+      const pin = (adminPinEl.value||'').trim();
+      if(!pin){ adminStatus.textContent='Digite o PIN.'; return; }
+      try{
+        const res = await fetch(API_BASE,{ method:'POST', body: JSON.stringify({action:'orders', pin}) });
+        const out = await res.json();
+        if(!out.ok){ adminStatus.textContent = out.error || 'Falha ao carregar.'; return; }
+        adminStatus.textContent = `Pedidos carregados: ${out.orders.length}`; renderOrders(out.orders);
+      }catch(e){ adminStatus.textContent='Erro de rede.'; }
+    }
+    function renderOrders(list){
+      ordersTableBody.innerHTML = '';
+      (list||[]).forEach(o=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${o.timestamp? new Date(o.timestamp).toLocaleString('pt-BR') : '-'}</td>
+          <td>${o.orderId||'-'}</td>
+          <td>${escapeHtml(o.nome||'')}</td>
+          <td>${escapeHtml(o.telefone||'')}</td>
+          <td>${escapeHtml(o.email||'')}</td>
+          <td>${(o.numbers||[]).map(n=>String(n).padStart(4,'0')).join(', ')}</td>
+          <td>${o.qtd||0}</td>
+          <td>${formatBRL(Number(o.total||0))}</td>
+          <td><input type="checkbox" ${o.pago? 'checked' : ''} data-order="${o.orderId}" class="paidToggle" /></td>
+          <td><button class="ghost" data-edit="${o.orderId}">Editar</button></td>`;
+        ordersTableBody.appendChild(tr);
+      });
+      ordersTableBody.querySelectorAll('.paidToggle').forEach(chk=>{
+        chk.addEventListener('change', ()=>updateOrder(chk.dataset.order, {pago: chk.checked}));
+      });
+      ordersTableBody.querySelectorAll('[data-edit]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.edit;
+          const nome = prompt('Nome');
+          const telefone = prompt('WhatsApp');
+          const email = prompt('Email');
+          const numsText = prompt('Números (separe por vírgula, ex: 1,2,3)');
+          const nums = (numsText||'').split(/[, \n\t]+/).map(x=>parseInt(x,10)).filter(n=>Number.isInteger(n));
+          updateOrder(id, {nome, telefone, email, numbers: nums});
+        });
+      });
+    }
+    async function updateOrder(orderId, patch){
+      try{
+        const res = await fetch(API_BASE,{ method:'POST', body: JSON.stringify({action:'update', orderId, patch, pin:(adminPinEl.value||'')}) });
+        const out = await res.json();
+        if(out.ok){ await loadOrders(); await fetchAvailability(); }
+        else { alert(out.error || 'Não foi possível atualizar.'); }
+      }catch(e){ alert('Erro de rede.'); }
+    }
+    function escapeHtml(s=''){ return s.replace(/[&<>\"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+    // ===== INIT =====
+    (async function init(){ renderGrid(); updateTotals(); fetchAvailability(); })();
+
+    // eventos admin
+    document.getElementById('adminLogin')?.addEventListener('click', loadOrders);
+    document.getElementById('refreshOrders')?.addEventListener('click', loadOrders);
+  </script>
+</body>
+</html>
